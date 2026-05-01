@@ -1,0 +1,66 @@
+schema_version: "1.0"
+name: finanzas-rural
+version: 1.0.0
+publisher: agromeda
+display_name:
+  es: Finanzas Rural
+  en: Rural Finance
+description:
+  es: Costos por ciclo, márgenes por hectárea y P&L de la operación. Conecta con bodega y CRM.
+  en: Per-cycle costs, per-hectare margins, and operation P&L. Connects with bodega and CRM.
+license: Proprietary
+repository_url: https://github.com/Agromeda/extensions-official-finanzas-rural
+categories: [economics, reporting]
+min_app_version: "2.0.0"
+target_size_kb_max: 2048
+permissions:
+  - read:active_parcel
+  - read:bodega_stock
+  - read:activity_log
+  - write:activity_log
+  - ai_edit:invoke
+  - ai_chat:context
+  - storage:local
+pricing:
+  model: subscription
+  tier_required: Básico
+contributes:
+  sidebar_entries:
+    - id: finance_main
+      label: { es: Finanzas, en: Finance }
+      icon: payments_outlined
+      route: /finanzas
+      order: 270
+  screens:
+    - id: finance_dashboard
+      route: /finanzas
+      runtime: declarative
+      entry: ui/dashboard.yaml
+    - id: finance_pnl
+      route: /finanzas/pnl/:parcelId
+      runtime: declarative
+      entry: ui/pnl.yaml
+    - id: finance_costs
+      route: /finanzas/costos/:parcelId
+      runtime: declarative
+      entry: ui/costs.yaml
+  milpa_topics:
+    - knowledge/agrocostos-mx.milpa-pack.yaml
+  calculators:
+    - id: cycle_pnl_v1
+      runtime: wasm
+      entry: wasm/cycle_pnl.wasm
+      inputs:
+        - { name: parcel_id, type: string }
+        - { name: total_yield_t, type: number }
+        - { name: avg_price_per_t_usd, type: number }
+        - { name: input_costs_usd, type: number }
+        - { name: labor_costs_usd, type: number }
+        - { name: machinery_costs_usd, type: number }
+        - { name: area_ha, type: number }
+      outputs:
+        - { name: revenue_usd, type: number }
+        - { name: total_costs_usd, type: number }
+        - { name: gross_margin_usd, type: number }
+        - { name: margin_per_ha_usd, type: number }
+        - { name: margin_pct, type: number }
